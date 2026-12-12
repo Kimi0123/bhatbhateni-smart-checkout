@@ -61,7 +61,7 @@ jobs:
           JWT_SECRET: ci_test_only_jwt_secret_minimum_32_characters
         run: |
           npm run db:migrate
-          npm run db:migrate:undo
+          npm run db:migrate:undo:all
           npm run db:migrate
 
       - name: Run integration tests

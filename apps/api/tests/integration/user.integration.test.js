@@ -45,7 +45,7 @@ describe('User model & PostgreSQL schema constraints (integration)', () => {
   });
 
   beforeEach(async () => {
-    await sequelize.query('TRUNCATE TABLE "users" RESTART IDENTITY;');
+    await sequelize.query('TRUNCATE TABLE "refresh_tokens", "users" RESTART IDENTITY;');
   });
 
   afterAll(async () => {

@@ -10,8 +10,11 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "vitest run",
+    "test:integration": "node scripts/run-integration-tests.js",
     "db:migrate": "sequelize-cli db:migrate",
-    "db:migrate:status": "sequelize-cli db:migrate:status"
+    "db:migrate:undo": "sequelize-cli db:migrate:undo",
+    "db:migrate:status": "sequelize-cli db:migrate:status",
+    "db:test:create": "node scripts/ensure-test-db.js"
   },
   "dependencies": {
     "cors": "2.8.6",

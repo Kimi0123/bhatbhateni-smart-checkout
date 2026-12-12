@@ -9,6 +9,22 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: bhatbhateni_checkout_test
+          POSTGRES_USER: bhatbhateni_ci
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U bhatbhateni_ci -d bhatbhateni_checkout_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,8 +41,37 @@ jobs:
       - name: Run linter
         run: npm run lint
 
-      - name: Run tests
+      - name: Run unit tests (no database)
         run: npm test
 
       - name: Run build
         run: npm run build
+
+      - name: Verify migrations (up, down, up)
+        env:
+          NODE_ENV: test
+          PORT: 4000
+          CORS_ORIGIN: http://localhost:5173
+          JSON_BODY_LIMIT: 100kb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_NAME: bhatbhateni_checkout_test
+          DB_USER: bhatbhateni_ci
+          DB_PASSWORD: ci_test_password
+        run: |
+          npm run db:migrate
+          npm run db:migrate:undo
+          npm run db:migrate
+
+      - name: Run integration tests
+        env:
+          NODE_ENV: test
+          PORT: 4000
+          CORS_ORIGIN: http://localhost:5173
+          JSON_BODY_LIMIT: 100kb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_NAME: bhatbhateni_checkout_test
+          DB_USER: bhatbhateni_ci
+          DB_PASSWORD: ci_test_password
+        run: npm run test:integration

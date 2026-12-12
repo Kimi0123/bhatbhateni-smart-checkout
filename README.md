@@ -1,0 +1,110 @@
+# Smart Self-Checkout and Digital Shopping System — Bhatbhateni Supermarket
+
+An academic BSc (Hons) Computing final-year project prototype for a smart self-checkout and digital shopping system at Bhatbhateni Supermarket using simulated IoT hardware, sandbox/mock payment providers, and operational analytics. This is an in-store self-checkout prototype rather than an e-commerce storefront.
+
+## Project Status
+
+**Sprint 0 — Repository Foundation Only**
+
+Only the repository skeleton, local PostgreSQL container setup, Express 5 health-check API, React + Tailwind admin web health-status placeholder, CI pipeline, and architectural baseline exist right now.
+
+- IoT scanning and basket validation hardware will be **simulated in software** (`tools/device-simulator`, upcoming).
+- Payments will use **sandbox or mock providers** (upcoming).
+- No authentication, domain models, business workflows, or customer mobile app have been implemented yet.
+
+## Repository Layout
+
+```text
+apps/
+  api/                  Express 5 REST API (ES modules, Sequelize 6, PostgreSQL 17)
+  admin-web/            React + Vite + Tailwind CSS admin dashboard
+tools/
+  device-simulator/     Placeholder for future software IoT device simulator
+tests/
+  load/                 Placeholder for future load/performance tests
+docs/
+  adr/                  Architecture Decision Records
+  api/                  API specifications (upcoming)
+  diagrams/             System diagrams (upcoming)
+  requirements/         Requirements documentation (upcoming)
+  research/             Research notes (upcoming)
+  testing/              Test plans and reports (upcoming)
+```
+
+## Prerequisites
+
+- **Node.js** `26.x` (tested on `v26.15.0`)
+- **npm** `11.x`
+- **Git** `2.44+`
+- **Docker** with **Docker Compose**
+
+## Local Setup (PowerShell or Command Prompt)
+
+1. **Copy environment variable templates** (do not commit `.env` files):
+
+   PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env
+   Copy-Item apps\api\.env.example apps\api\.env
+   Copy-Item apps\admin-web\.env.example apps\admin-web\.env
+   ```
+
+   Command Prompt:
+
+   ```cmd
+   copy .env.example .env
+   copy apps\api\.env.example apps\api\.env
+   copy apps\admin-web\.env.example apps\admin-web\.env
+   ```
+
+2. **Align database settings between root `.env` and `apps/api/.env`**:
+
+   The Docker Compose container reads the root `.env`, while both the API runtime (`src/config/env.js`) and `sequelize-cli` (`src/db/config.cjs`) read `apps/api/.env`. These values **must match**:
+
+   | Root `.env` (Docker Compose) | `apps/api/.env` (API & Sequelize CLI) |
+   | ---------------------------- | ------------------------------------- |
+   | `POSTGRES_PORT`              | `DB_PORT`                             |
+   | `POSTGRES_DB`                | `DB_NAME`                             |
+   | `POSTGRES_USER`              | `DB_USER`                             |
+   | `POSTGRES_PASSWORD`          | `DB_PASSWORD`                         |
+
+   Set `DB_HOST=127.0.0.1` in `apps/api/.env` (the Compose database binds to `127.0.0.1` only).
+
+3. **Install dependencies**:
+
+   ```powershell
+   npm install
+   ```
+
+4. **Start PostgreSQL 17**:
+
+   ```powershell
+   docker compose up -d
+   ```
+
+5. **Run database migrations** (empty in Sprint 0):
+
+   ```powershell
+   npm run db:migrate
+   ```
+
+6. **Start the API and Admin Web dev servers**:
+
+   ```powershell
+   npm run dev
+   ```
+
+   - API: `http://localhost:4000/api/v1/health`
+   - Admin Web: `http://localhost:5173` (fixed port via Vite `strictPort`)
+
+## Available Scripts
+
+| Command                | Description                                                  |
+| ---------------------- | ------------------------------------------------------------ |
+| `npm run dev`          | Run `apps/api` and `apps/admin-web` concurrently in dev mode |
+| `npm run lint`         | Run ESLint across all workspaces                             |
+| `npm run format:check` | Check formatting with Prettier                               |
+| `npm test`             | Run workspace test suites (Vitest + Supertest)               |
+| `npm run build`        | Build production bundles (`apps/admin-web`)                  |
+| `npm run db:migrate`   | Run pending Sequelize migrations in `apps/api`               |

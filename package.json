@@ -1,0 +1,33 @@
+{
+  "name": "bhatbhateni-smart-checkout",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Smart Self-Checkout and Digital Shopping System for Bhatbhateni Supermarket Using IoT and Data Analytics",
+  "type": "module",
+  "engines": {
+    "node": "^26.0.0",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently --names api,web --prefix-colors cyan,magenta \"npm run dev --workspace=apps/api\" \"npm run dev --workspace=apps/admin-web\"",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "db:migrate": "npm run db:migrate --workspace=apps/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "concurrently": "10.0.7",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.14.0",
+    "prettier": "3.10.1"
+  }
+}

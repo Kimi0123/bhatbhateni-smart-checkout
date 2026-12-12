@@ -1,0 +1,34 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import { env } from './config/env.js';
+import { requestLogger } from './middleware/requestLogger.js';
+import { notFoundHandler } from './middleware/notFound.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { healthRouter } from './modules/health/health.routes.js';
+import { AppError } from './utils/AppError.js';
+
+export function createApp() {
+  const app = express();
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin || env.CORS_ORIGINS.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(new AppError(403, 'CORS_FORBIDDEN', 'Origin not allowed by CORS'));
+      }
+    })
+  );
+  app.use(express.json({ limit: env.JSON_BODY_LIMIT }));
+  app.use(requestLogger);
+
+  app.use('/api/v1/health', healthRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}

@@ -14,7 +14,8 @@ export default defineConfig({
       DB_PORT: '5432',
       DB_NAME: 'bhatbhateni_checkout_test',
       DB_USER: 'test_user',
-      DB_PASSWORD: 'test_password'
+      DB_PASSWORD: 'test_password',
+      JWT_SECRET: 'test_only_jwt_secret_minimum_32_characters_long'
     }
   }
 });

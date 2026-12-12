@@ -10,6 +10,7 @@ const apiDir = path.resolve(import.meta.dirname, '..');
 dotenv.config({ path: path.join(apiDir, '.env'), quiet: true });
 
 process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET ||= 'integration_test_only_jwt_secret_at_least_32_chars';
 
 if (process.env.INTEGRATION_DB_NAME) {
   process.env.DB_NAME = process.env.INTEGRATION_DB_NAME;

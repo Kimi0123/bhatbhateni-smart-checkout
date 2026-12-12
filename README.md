@@ -70,6 +70,12 @@ docs/
    | `POSTGRES_PASSWORD`          | `DB_PASSWORD`                         |
 
    Set `DB_HOST=127.0.0.1` in `apps/api/.env` (the Compose database binds to `127.0.0.1` only).
+   Set `JWT_SECRET` in `apps/api/.env` to a unique secret of at least 32 characters (outside `NODE_ENV=test`, the API refuses to start if `JWT_SECRET` matches the `.env.example` placeholder).
+
+   > **Auth Limitations**:
+   >
+   > - `POST /api/v1/auth/register` and `POST /api/v1/auth/login` use separate `express-rate-limit` instances (`skipSuccessfulRequests: true` on login only). Limits are tracked **per IP** in an **in-memory store**, so counters reset when the API process restarts.
+   > - `POST /api/v1/auth/register` returns HTTP `409` on duplicate email, which reveals that an email address is already registered.
 
 3. **Install dependencies**:
 

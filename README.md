@@ -78,6 +78,8 @@ docs/
    > - `POST /api/v1/auth/register` returns HTTP `409` on duplicate email, which reveals that an email address is already registered.
    > - Refresh token rotation serializes per token family: two simultaneous `POST /api/v1/auth/refresh` requests from the same client trigger reuse detection on the second request and log that session out. Future frontends must coordinate refreshes and send only one refresh request at a time.
 
+   See [docs/api/rbac.md](docs/api/rbac.md) for the role/permission matrix (`customer`, `staff`, `admin`) and CLI admin bootstrap (`npm run admin:create`).
+
 3. **Install dependencies**:
 
    ```powershell
@@ -127,3 +129,4 @@ docs/
 | `npm run db:migrate:undo`     | Roll back the most recent Sequelize migration in `apps/api`               |
 | `npm run db:migrate:undo:all` | Roll back all Sequelize migrations in `apps/api`                          |
 | `npm run db:test:create`      | Create the `*_test` PostgreSQL database if missing                        |
+| `npm run admin:create`        | Interactively create an `admin` user via CLI (hidden password prompt)     |

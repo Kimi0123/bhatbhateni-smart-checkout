@@ -13,11 +13,13 @@
     "test:integration": "node scripts/run-integration-tests.js",
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:undo": "sequelize-cli db:migrate:undo",
+    "db:migrate:undo:all": "sequelize-cli db:migrate:undo:all",
     "db:migrate:status": "sequelize-cli db:migrate:status",
     "db:test:create": "node scripts/ensure-test-db.js"
   },
   "dependencies": {
     "argon2": "0.45.2",
+    "cookie-parser": "1.4.7",
     "cors": "2.8.6",
     "dotenv": "18.0.10",
     "express": "5.3.0",

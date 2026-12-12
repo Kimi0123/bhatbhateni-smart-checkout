@@ -39,7 +39,7 @@ describe('Auth endpoints (integration)', () => {
   });
 
   beforeEach(async () => {
-    await sequelize.query('TRUNCATE TABLE "users" RESTART IDENTITY;');
+    await sequelize.query('TRUNCATE TABLE "refresh_tokens", "users" RESTART IDENTITY;');
   });
 
   afterEach(() => {

@@ -1,9 +1,13 @@
+import crypto from 'node:crypto';
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
 import { UniqueConstraintError } from 'sequelize';
 import { env } from '../../config/env.js';
+import { sequelize } from '../../db/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { User } from '../users/user.model.js';
+import { REFRESH_TOKEN_TTL_MS } from './auth.cookies.js';
+import { RefreshToken } from './refreshToken.model.js';
 
 // Explicit Argon2id parameters meeting/exceeding OWASP minimum guidance (19 MiB, 2 iterations, 1 thread).
 export const ARGON2_OPTIONS = Object.freeze({
@@ -31,6 +35,25 @@ const DUMMY_PASSWORD_HASH = await argon2.hash(
 
 function isDuplicateEmailError(error) {
   return error instanceof UniqueConstraintError && error.original?.constraint === 'users_email_key';
+}
+
+export function generateRefreshToken() {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+export function hashRefreshToken(rawToken) {
+  return crypto.createHash('sha256').update(rawToken).digest('hex');
+}
+
+function signAccessToken(user) {
+  return jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, JWT_SIGN_OPTIONS);
+}
+
+async function acquireFamilyLock(familyId, transaction) {
+  await sequelize.query('SELECT pg_advisory_xact_lock(hashtextextended(:familyId, 0));', {
+    replacements: { familyId },
+    transaction
+  });
 }
 
 export async function registerCustomer({ name, email, password }) {
@@ -67,14 +90,156 @@ export async function loginUser({ email, password }) {
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
   }
 
-  const accessToken = jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, JWT_SIGN_OPTIONS);
+  const refreshToken = generateRefreshToken();
+  const tokenHash = hashRefreshToken(refreshToken);
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+
+  await RefreshToken.create({
+    user_id: user.id,
+    family_id: crypto.randomUUID(),
+    token_hash: tokenHash,
+    expires_at: expiresAt
+  });
+
+  const accessToken = signAccessToken(user);
 
   return {
     accessToken,
     tokenType: 'Bearer',
     expiresIn: JWT_EXPIRES_IN_SECONDS,
-    user: user.toJSON()
+    user: user.toJSON(),
+    refreshToken,
+    refreshMaxAgeMs: REFRESH_TOKEN_TTL_MS
   };
+}
+
+export async function refreshSession(rawToken) {
+  if (typeof rawToken !== 'string' || rawToken.trim().length === 0) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Invalid or expired refresh token');
+  }
+
+  const tokenHash = hashRefreshToken(rawToken);
+
+  const outcome = await sequelize.transaction(async (transaction) => {
+    const initialRow = await RefreshToken.findOne({
+      where: { token_hash: tokenHash },
+      transaction
+    });
+
+    if (!initialRow) {
+      return { ok: false };
+    }
+
+    // Serialize all refresh, reuse revocation, and logout operations per token family.
+    await acquireFamilyLock(initialRow.family_id, transaction);
+
+    // Re-read the token row after acquiring the family lock so state reflects prior committed operations.
+    const lockedToken = await RefreshToken.findOne({
+      where: { token_hash: tokenHash },
+      transaction,
+      lock: transaction.LOCK.UPDATE
+    });
+
+    if (!lockedToken) {
+      return { ok: false };
+    }
+
+    const now = new Date();
+
+    if (lockedToken.used_at !== null) {
+      await RefreshToken.update(
+        { revoked_at: now },
+        {
+          where: {
+            family_id: lockedToken.family_id,
+            revoked_at: null
+          },
+          transaction
+        }
+      );
+      return { ok: false };
+    }
+
+    if (lockedToken.revoked_at !== null || lockedToken.expires_at.getTime() <= now.getTime()) {
+      return { ok: false };
+    }
+
+    const user = await User.findByPk(lockedToken.user_id, { transaction });
+    if (!user || !user.is_active) {
+      return { ok: false };
+    }
+
+    await lockedToken.update({ used_at: now }, { transaction });
+
+    const nextRefreshToken = generateRefreshToken();
+    const nextTokenHash = hashRefreshToken(nextRefreshToken);
+
+    await RefreshToken.create(
+      {
+        user_id: user.id,
+        family_id: lockedToken.family_id,
+        token_hash: nextTokenHash,
+        expires_at: lockedToken.expires_at
+      },
+      { transaction }
+    );
+
+    const accessToken = signAccessToken(user);
+    const remainingMs = Math.max(0, lockedToken.expires_at.getTime() - now.getTime());
+
+    return {
+      ok: true,
+      accessToken,
+      refreshToken: nextRefreshToken,
+      refreshMaxAgeMs: remainingMs
+    };
+  });
+
+  if (!outcome.ok) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Invalid or expired refresh token');
+  }
+
+  return {
+    payload: {
+      accessToken: outcome.accessToken,
+      tokenType: 'Bearer',
+      expiresIn: JWT_EXPIRES_IN_SECONDS
+    },
+    refreshToken: outcome.refreshToken,
+    refreshMaxAgeMs: outcome.refreshMaxAgeMs
+  };
+}
+
+export async function logoutSession(rawToken) {
+  if (typeof rawToken !== 'string' || rawToken.trim().length === 0) {
+    return;
+  }
+
+  const tokenHash = hashRefreshToken(rawToken);
+
+  await sequelize.transaction(async (transaction) => {
+    const initialRow = await RefreshToken.findOne({
+      where: { token_hash: tokenHash },
+      transaction
+    });
+
+    if (!initialRow) {
+      return;
+    }
+
+    await acquireFamilyLock(initialRow.family_id, transaction);
+
+    await RefreshToken.update(
+      { revoked_at: new Date() },
+      {
+        where: {
+          family_id: initialRow.family_id,
+          revoked_at: null
+        },
+        transaction
+      }
+    );
+  });
 }
 
 export function verifyAccessToken(token) {

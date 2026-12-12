@@ -76,6 +76,7 @@ docs/
    >
    > - `POST /api/v1/auth/register` and `POST /api/v1/auth/login` use separate `express-rate-limit` instances (`skipSuccessfulRequests: true` on login only). Limits are tracked **per IP** in an **in-memory store**, so counters reset when the API process restarts.
    > - `POST /api/v1/auth/register` returns HTTP `409` on duplicate email, which reveals that an email address is already registered.
+   > - Refresh token rotation serializes per token family: two simultaneous `POST /api/v1/auth/refresh` requests from the same client trigger reuse detection on the second request and log that session out. Future frontends must coordinate refreshes and send only one refresh request at a time.
 
 3. **Install dependencies**:
 
@@ -114,14 +115,15 @@ docs/
 
 ## Available Scripts
 
-| Command                    | Description                                                               |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `npm run dev`              | Run `apps/api` and `apps/admin-web` concurrently in dev mode              |
-| `npm run lint`             | Run ESLint across all workspaces                                          |
-| `npm run format:check`     | Check formatting with Prettier                                            |
-| `npm test`                 | Run workspace unit test suites (no database required)                     |
-| `npm run test:integration` | Run API integration tests against the `*_test` database (runs migrations) |
-| `npm run build`            | Build production bundles (`apps/admin-web`)                               |
-| `npm run db:migrate`       | Run pending Sequelize migrations in `apps/api`                            |
-| `npm run db:migrate:undo`  | Roll back the most recent Sequelize migration in `apps/api`               |
-| `npm run db:test:create`   | Create the `*_test` PostgreSQL database if missing                        |
+| Command                       | Description                                                               |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`                 | Run `apps/api` and `apps/admin-web` concurrently in dev mode              |
+| `npm run lint`                | Run ESLint across all workspaces                                          |
+| `npm run format:check`        | Check formatting with Prettier                                            |
+| `npm test`                    | Run workspace unit test suites (no database required)                     |
+| `npm run test:integration`    | Run API integration tests against the `*_test` database (runs migrations) |
+| `npm run build`               | Build production bundles (`apps/admin-web`)                               |
+| `npm run db:migrate`          | Run pending Sequelize migrations in `apps/api`                            |
+| `npm run db:migrate:undo`     | Roll back the most recent Sequelize migration in `apps/api`               |
+| `npm run db:migrate:undo:all` | Roll back all Sequelize migrations in `apps/api`                          |
+| `npm run db:test:create`      | Create the `*_test` PostgreSQL database if missing                        |

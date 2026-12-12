@@ -41,3 +41,12 @@ export async function authenticate(req, _res, next) {
     return next(error);
   }
 }
+
+export function optionalAuthenticate(req, res, next) {
+  if (req.headers.authorization === undefined) {
+    req.user = null;
+    return next();
+  }
+
+  return authenticate(req, res, next);
+}

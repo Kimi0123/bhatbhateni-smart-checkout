@@ -22,6 +22,8 @@
     "db:migrate": "npm run db:migrate --workspace=apps/api",
     "db:migrate:undo": "npm run db:migrate:undo --workspace=apps/api",
     "db:migrate:undo:all": "npm run db:migrate:undo:all --workspace=apps/api",
+    "db:seed": "npm run db:seed --workspace=apps/api",
+    "db:seed:undo": "npm run db:seed:undo --workspace=apps/api",
     "db:test:create": "npm run db:test:create --workspace=apps/api",
     "admin:create": "npm run admin:create --workspace=apps/api"
   },

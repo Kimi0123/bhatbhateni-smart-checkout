@@ -128,5 +128,7 @@ docs/
 | `npm run db:migrate`          | Run pending Sequelize migrations in `apps/api`                            |
 | `npm run db:migrate:undo`     | Roll back the most recent Sequelize migration in `apps/api`               |
 | `npm run db:migrate:undo:all` | Roll back all Sequelize migrations in `apps/api`                          |
+| `npm run db:seed`             | Seed ~20 invented dev products (`NODE_ENV=production` refuses to run)     |
+| `npm run db:seed:undo`        | Remove only seeded dev categories/products (preserves admin-created data) |
 | `npm run db:test:create`      | Create the `*_test` PostgreSQL database if missing                        |
 | `npm run admin:create`        | Interactively create an `admin` user via CLI (hidden password prompt)     |

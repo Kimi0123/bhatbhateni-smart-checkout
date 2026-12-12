@@ -15,7 +15,8 @@
     "db:migrate:undo": "sequelize-cli db:migrate:undo",
     "db:migrate:undo:all": "sequelize-cli db:migrate:undo:all",
     "db:migrate:status": "sequelize-cli db:migrate:status",
-    "db:test:create": "node scripts/ensure-test-db.js"
+    "db:test:create": "node scripts/ensure-test-db.js",
+    "admin:create": "node scripts/create-admin.js"
   },
   "dependencies": {
     "argon2": "0.45.2",

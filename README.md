@@ -83,13 +83,21 @@ docs/
    docker compose up -d
    ```
 
-5. **Run database migrations** (empty in Sprint 0):
+5. **Run database migrations**:
 
    ```powershell
    npm run db:migrate
    ```
 
-6. **Start the API and Admin Web dev servers**:
+6. **Create the separate integration test database (one-time, repeatable, preserves existing data)**:
+
+   ```powershell
+   npm run db:test:create
+   ```
+
+   This connects to the running PostgreSQL container using `apps/api/.env` and creates `bhatbhateni_checkout_test` if it does not already exist (without deleting the `postgres_data` volume). You can also run `npm run test:integration` directly afterwards without editing `apps/api/.env`; it automatically targets the `*_test` database and runs migrations before executing the integration suite.
+
+7. **Start the API and Admin Web dev servers**:
 
    ```powershell
    npm run dev
@@ -100,11 +108,14 @@ docs/
 
 ## Available Scripts
 
-| Command                | Description                                                  |
-| ---------------------- | ------------------------------------------------------------ |
-| `npm run dev`          | Run `apps/api` and `apps/admin-web` concurrently in dev mode |
-| `npm run lint`         | Run ESLint across all workspaces                             |
-| `npm run format:check` | Check formatting with Prettier                               |
-| `npm test`             | Run workspace test suites (Vitest + Supertest)               |
-| `npm run build`        | Build production bundles (`apps/admin-web`)                  |
-| `npm run db:migrate`   | Run pending Sequelize migrations in `apps/api`               |
+| Command                    | Description                                                               |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`              | Run `apps/api` and `apps/admin-web` concurrently in dev mode              |
+| `npm run lint`             | Run ESLint across all workspaces                                          |
+| `npm run format:check`     | Check formatting with Prettier                                            |
+| `npm test`                 | Run workspace unit test suites (no database required)                     |
+| `npm run test:integration` | Run API integration tests against the `*_test` database (runs migrations) |
+| `npm run build`            | Build production bundles (`apps/admin-web`)                               |
+| `npm run db:migrate`       | Run pending Sequelize migrations in `apps/api`                            |
+| `npm run db:migrate:undo`  | Roll back the most recent Sequelize migration in `apps/api`               |
+| `npm run db:test:create`   | Create the `*_test` PostgreSQL database if missing                        |

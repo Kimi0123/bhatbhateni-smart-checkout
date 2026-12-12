@@ -17,8 +17,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm test --workspaces --if-present",
+    "test:integration": "npm run test:integration --workspace=apps/api",
     "build": "npm run build --workspaces --if-present",
-    "db:migrate": "npm run db:migrate --workspace=apps/api"
+    "db:migrate": "npm run db:migrate --workspace=apps/api",
+    "db:migrate:undo": "npm run db:migrate:undo --workspace=apps/api",
+    "db:test:create": "npm run db:test:create --workspace=apps/api"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

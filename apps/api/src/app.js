@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { AppError } from './utils/AppError.js';
 
@@ -22,10 +23,11 @@ export function createApp() {
       }
     })
   );
-  app.use(express.json({ limit: env.JSON_BODY_LIMIT }));
   app.use(requestLogger);
+  app.use(express.json({ limit: env.JSON_BODY_LIMIT }));
 
   app.use('/api/v1/health', healthRouter);
+  app.use('/api/v1/auth', createAuthRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

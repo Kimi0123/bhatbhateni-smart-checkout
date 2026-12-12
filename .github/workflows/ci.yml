@@ -58,6 +58,7 @@ jobs:
           DB_NAME: bhatbhateni_checkout_test
           DB_USER: bhatbhateni_ci
           DB_PASSWORD: ci_test_password
+          JWT_SECRET: ci_test_only_jwt_secret_minimum_32_characters
         run: |
           npm run db:migrate
           npm run db:migrate:undo
@@ -74,4 +75,5 @@ jobs:
           DB_NAME: bhatbhateni_checkout_test
           DB_USER: bhatbhateni_ci
           DB_PASSWORD: ci_test_password
+          JWT_SECRET: ci_test_only_jwt_secret_minimum_32_characters
         run: npm run test:integration

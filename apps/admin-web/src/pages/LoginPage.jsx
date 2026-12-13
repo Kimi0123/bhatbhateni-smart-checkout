@@ -2,6 +2,10 @@ import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import { isAllowedAdminRole } from '../lib/authSession.js';
+import { Alert } from '../components/ui/Alert.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { LoadingState } from '../components/ui/StatePanel.jsx';
+import { TextField } from '../components/ui/TextField.jsx';
 
 export function LoginPage() {
   const { status, user, notice, login, clearNotice } = useAuth();
@@ -45,89 +49,60 @@ export function LoginPage() {
       : null;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-8 text-slate-100">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl sm:p-8">
-        <p className="text-xs font-semibold tracking-wider text-emerald-400 uppercase">
-          Bhatbhateni Smart Checkout
-        </p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
-          Admin &amp; Staff Sign In
-        </h1>
-        <p className="mt-1 text-sm text-slate-400">
-          Sign in with your store staff or administrator credentials.
-        </p>
+    <main className="flex min-h-screen items-center justify-center bg-surface px-4 py-8 text-ink">
+      <div className="w-full max-w-md rounded-md border border-border bg-panel p-6 shadow-xs sm:p-8">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Store Back Office</h1>
+        <p className="mt-1 text-sm text-ink-muted">Sign in with a staff or admin account.</p>
 
         {status === 'loading' ? (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mt-5 rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-3 text-sm text-slate-300"
-          >
-            Checking existing session...
+          <div className="mt-5">
+            <LoadingState message="Checking existing session..." />
           </div>
         ) : null}
 
         {activeAlert ? (
-          <div
-            role="alert"
-            className={`mt-5 rounded-lg border px-4 py-3 text-sm ${
-              activeAlert.type === 'info'
-                ? 'border-sky-500/40 bg-sky-500/10 text-sky-200'
-                : activeAlert.type === 'warning'
-                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-                  : 'border-rose-500/40 bg-rose-500/10 text-rose-200'
-            }`}
-          >
-            {activeAlert.message}
+          <div className="mt-5">
+            <Alert variant={activeAlert.type}>{activeAlert.message}</Alert>
           </div>
         ) : null}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-200">
-              Email address
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="username"
-              required
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-              }}
-              className="mt-1.5 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-              placeholder="admin@example.com"
-            />
-          </div>
+          <TextField
+            id="email"
+            name="email"
+            type="email"
+            label="Email address"
+            autoComplete="username"
+            required
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+            }}
+            placeholder="staff@example.com"
+          />
 
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-slate-200">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-              }}
-              className="mt-1.5 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
-              placeholder="Enter your password"
-            />
-          </div>
+          <TextField
+            id="password"
+            name="password"
+            type="password"
+            label="Password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+            }}
+            placeholder="Enter your password"
+          />
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
             disabled={isSubmitting || status === 'loading'}
-            className="mt-2 w-full rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-2 w-full"
           >
             {isSubmitting ? 'Signing in...' : 'Sign in'}
-          </button>
+          </Button>
         </form>
       </div>
     </main>

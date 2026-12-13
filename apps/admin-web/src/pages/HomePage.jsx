@@ -1,20 +1,25 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
-import { normalizeApiBaseUrl } from '../lib/authSession.js';
+import { Alert } from '../components/ui/Alert.jsx';
+import { Button } from '../components/ui/Button.jsx';
+import { PageHeader } from '../components/ui/PageHeader.jsx';
+import { LoadingState } from '../components/ui/StatePanel.jsx';
 
-const BADGE_CLASSES = {
-  loading: 'bg-amber-500/15 text-amber-300 ring-amber-500/30',
-  connected: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
-  error: 'bg-rose-500/15 text-rose-300 ring-rose-500/30'
-};
-
-const BADGE_LABELS = {
-  loading: 'Checking API...',
-  connected: 'API Connected',
-  error: 'API Unavailable'
-};
+function formatLocalTimestamp(rawTimestamp, fallbackDate) {
+  const parsed = rawTimestamp ? new Date(rawTimestamp) : fallbackDate;
+  if (!parsed || Number.isNaN(parsed.getTime())) {
+    return '—';
+  }
+  return parsed.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
 
 async function loadHealthStatus(apiFetch) {
+  const checkedAt = new Date();
   try {
     const response = await apiFetch('/api/v1/health', { method: 'GET' });
     const data = await response.json().catch(() => null);
@@ -23,6 +28,7 @@ async function loadHealthStatus(apiFetch) {
       return {
         status: 'error',
         payload: data,
+        checkedAt,
         errorMessage: data?.error?.message || `API returned HTTP ${response.status}`
       };
     }
@@ -30,22 +36,25 @@ async function loadHealthStatus(apiFetch) {
     return {
       status: 'connected',
       payload: data,
+      checkedAt,
       errorMessage: ''
     };
   } catch (error) {
     return {
       status: 'error',
       payload: null,
+      checkedAt,
       errorMessage: error?.message || 'Unable to reach API health endpoint.'
     };
   }
 }
 
 export function HomePage() {
-  const { user, apiFetch } = useAuth();
+  const { apiFetch } = useAuth();
   const [health, setHealth] = useState({
     status: 'loading',
     payload: null,
+    checkedAt: null,
     errorMessage: ''
   });
 
@@ -72,86 +81,88 @@ export function HomePage() {
     });
   }
 
-  const configuredBaseUrl = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL) || 'Not set';
+  const databaseLabel =
+    health.status === 'loading'
+      ? 'Checking...'
+      : health.status === 'connected'
+        ? health.payload?.database === 'connected'
+          ? 'Connected'
+          : health.payload?.database || 'Connected'
+        : 'Unavailable';
+
+  const lastCheckedText =
+    health.status === 'loading'
+      ? '—'
+      : formatLocalTimestamp(health.payload?.timestamp, health.checkedAt);
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-        <h1 className="text-xl font-bold text-white">Operations Overview</h1>
-        <p className="mt-1 text-sm text-slate-300">
-          Signed in as <span className="font-medium text-white">{user?.name}</span> ({user?.email})
-          with role <span className="font-medium text-emerald-300">{user?.role}</span>.
-        </p>
-      </section>
+      <PageHeader title="Operations overview" />
 
       <section
-        aria-label="API health status"
-        className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-xl"
+        aria-label="System status"
+        className="rounded-md border border-border bg-panel p-6 shadow-2xs"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-white">API Health Check</h2>
-            <p className="mt-1 text-xs text-slate-400">Base URL: {configuredBaseUrl}</p>
-          </div>
-          <span
-            className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ring-1 ${BADGE_CLASSES[health.status]}`}
-          >
-            {BADGE_LABELS[health.status]}
-          </span>
-        </div>
-
-        <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-sm">
-          {health.status === 'loading' ? (
-            <p className="text-slate-300">Querying /api/v1/health...</p>
-          ) : null}
-
-          {health.status === 'connected' ? (
-            <dl className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs text-slate-400 uppercase">Service</dt>
-                <dd className="mt-1 font-medium text-slate-100">
-                  {health.payload?.service || 'bhatbhateni-api'}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-400 uppercase">Database</dt>
-                <dd className="mt-1 font-medium text-emerald-300">
-                  {health.payload?.database || 'connected'}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-400 uppercase">Environment</dt>
-                <dd className="mt-1 font-medium text-slate-100">
-                  {health.payload?.environment || 'unknown'}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-400 uppercase">Last Checked</dt>
-                <dd className="mt-1 font-mono text-xs text-slate-300">
-                  {health.payload?.timestamp || '—'}
-                </dd>
-              </div>
-            </dl>
-          ) : null}
-
-          {health.status === 'error' ? (
-            <div className="space-y-1 text-rose-300">
-              <p className="font-medium">Health check failed</p>
-              <p className="text-xs text-rose-200/80">{health.errorMessage}</p>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="mt-5 flex justify-end">
-          <button
-            type="button"
+          <h2 className="text-lg font-bold text-ink">System status</h2>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleRefresh}
             disabled={health.status === 'loading'}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {health.status === 'loading' ? 'Checking...' : 'Refresh status'}
-          </button>
+          </Button>
         </div>
+
+        <div className="mt-5">
+          {health.status === 'loading' ? (
+            <LoadingState message="Checking API and database status..." />
+          ) : (
+            <dl className="grid gap-4 rounded-md border border-border bg-surface/60 p-4 sm:grid-cols-3">
+              <div>
+                <dt className="text-xs font-semibold text-ink-muted">API</dt>
+                <dd className="mt-1 text-sm font-bold text-ink">
+                  {health.status === 'connected' ? 'Reachable' : 'Unavailable'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-ink-muted">Database</dt>
+                <dd className="mt-1 text-sm font-bold text-ink">{databaseLabel}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold text-ink-muted">Last checked</dt>
+                <dd className="tabular-nums mt-1 text-sm font-bold text-ink">{lastCheckedText}</dd>
+              </div>
+            </dl>
+          )}
+        </div>
+
+        {health.status === 'error' ? (
+          <div className="mt-4">
+            <Alert variant="error">{health.errorMessage}</Alert>
+          </div>
+        ) : null}
+      </section>
+
+      <section aria-label="Back office sections" className="grid gap-4 sm:grid-cols-2">
+        <Link
+          to="/products"
+          className="group rounded-md border border-border bg-panel p-5 transition hover:border-pine hover:bg-pine-tint/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
+        >
+          <span className="text-base font-bold text-pine group-hover:underline">Open Products</span>
+          <p className="mt-1 text-sm text-ink-muted">View catalogue items, prices, and barcodes.</p>
+        </Link>
+
+        <Link
+          to="/stock"
+          className="group rounded-md border border-border bg-panel p-5 transition hover:border-pine hover:bg-pine-tint/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
+        >
+          <span className="text-base font-bold text-pine group-hover:underline">Open Stock</span>
+          <p className="mt-1 text-sm text-ink-muted">
+            Inspect stock counts and recent adjustments.
+          </p>
+        </Link>
       </section>
     </div>
   );

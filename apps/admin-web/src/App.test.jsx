@@ -169,7 +169,9 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
     expect(
       await screen.findByRole('heading', { name: /operations overview/i })
     ).toBeInTheDocument();
-    expect(await screen.findByText(/api connected/i)).toBeInTheDocument();
+    const statusRegion = screen.getByRole('region', { name: /system status/i });
+    expect(await within(statusRegion).findByText('Reachable')).toBeInTheDocument();
+    expect(within(statusRegion).getByText('Connected')).toBeInTheDocument();
     const header = screen.getByRole('banner');
     expect(within(header).getByText('Asha Admin')).toBeInTheDocument();
     expect(within(header).getByText('admin')).toBeInTheDocument();
@@ -413,7 +415,7 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
     renderApp();
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/session expired or was revoked/i);
-    expect(screen.getByRole('heading', { name: /admin & staff sign in/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /store back office/i })).toBeInTheDocument();
   });
 
   it('shows clear messages for 429 rate limits and server down, and does not treat 5xx/network errors as logout', async () => {
@@ -488,7 +490,8 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
     expect(
       await screen.findByRole('heading', { name: /operations overview/i })
     ).toBeInTheDocument();
-    expect(await screen.findByText(/api unavailable/i)).toBeInTheDocument();
+    const statusRegion = screen.getByRole('region', { name: /system status/i });
+    expect(await within(statusRegion).findAllByText('Unavailable')).toHaveLength(2);
     expect(screen.getByText(/database connection unavailable/i)).toBeInTheDocument();
 
     // If a protected call hits 401 and refresh returns 500, user stays logged in (not logged out).
@@ -565,9 +568,7 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
 
     expect(session.getState().status).toBe('unauthenticated');
     expect(session.getAccessToken()).toBeNull();
-    expect(
-      await screen.findByRole('heading', { name: /admin & staff sign in/i })
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /store back office/i })).toBeInTheDocument();
 
     // Also verify login acquires the exact same lock name.
     await act(async () => {
@@ -715,7 +716,8 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
     expect(alert).toHaveTextContent(/not been logged out on the server/i);
   });
 
-  it('works cleanly on narrow viewports with responsive wrapping navigation', async () => {
+  it('supports mobile menu toggle, closes on route selection or Escape, and returns focus to Menu button', async () => {
+    const user = userEvent.setup();
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 360 });
     window.dispatchEvent(new Event('resize'));
 
@@ -738,19 +740,56 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
         });
       }
       if (url === `${API_BASE_URL}/api/v1/health`) {
-        return jsonResponse({ status: 'ok', database: 'connected' });
+        return jsonResponse({
+          status: 'ok',
+          database: 'connected',
+          timestamp: '2026-12-13T10:15:30.000Z'
+        });
       }
       throw new Error(`Unexpected fetch: ${url}`);
     });
 
     renderApp();
 
-    const nav = await screen.findByRole('navigation', { name: /primary navigation/i });
-    expect(nav.className).toContain('flex-wrap');
-    expect(screen.getByRole('link', { name: 'Home' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Products' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Stock' })).toBeVisible();
+    const menuButton = await screen.findByRole('button', { name: 'Menu' });
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('button', { name: /log out/i })).toBeVisible();
+
+    // Home shows System status without repeating user identity in main, plus links to Products & Stock.
+    const main = screen.getByRole('main');
+    expect(within(main).getByRole('heading', { name: 'System status' })).toBeInTheDocument();
+    expect(within(main).queryByText('a@example.com')).not.toBeInTheDocument();
+    expect(within(main).getByRole('link', { name: /open products/i })).toHaveAttribute(
+      'href',
+      '/products'
+    );
+    expect(within(main).getByRole('link', { name: /open stock/i })).toHaveAttribute(
+      'href',
+      '/stock'
+    );
+
+    // Open mobile menu, navigate to Products -> drawer closes and focus returns to Menu button.
+    await user.click(menuButton);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+    const drawer = screen.getByRole('dialog', { name: /mobile navigation/i });
+    await user.click(within(drawer).getByRole('link', { name: 'Products' }));
+
+    expect(await screen.findByRole('heading', { name: 'Products' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: "Products can't be shown here yet" })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /mobile navigation/i })).not.toBeInTheDocument();
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(menuButton).toHaveFocus();
+
+    // Open mobile menu again and press Escape -> drawer closes and focus returns to Menu button.
+    await user.click(menuButton);
+    expect(screen.getByRole('dialog', { name: /mobile navigation/i })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog', { name: /mobile navigation/i })).not.toBeInTheDocument();
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(menuButton).toHaveFocus();
   });
 
   it('falls back to an in-tab lock when navigator.locks is absent and logs out if a retried request still returns 401', async () => {

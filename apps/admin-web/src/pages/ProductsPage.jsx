@@ -1,11 +1,14 @@
+import { PageHeader } from '../components/ui/PageHeader.jsx';
+import { EmptyState } from '../components/ui/StatePanel.jsx';
+
 export function ProductsPage() {
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-      <h1 className="text-xl font-bold text-white">Products</h1>
-      <p className="mt-2 text-sm text-slate-300">
-        Product catalogue management is not implemented yet. This placeholder view will be replaced
-        in a future sprint.
-      </p>
-    </section>
+    <div>
+      <PageHeader title="Products" />
+      <EmptyState
+        title="Products can't be shown here yet"
+        description="Product catalogue tools will appear on this page once connected."
+      />
+    </div>
   );
 }

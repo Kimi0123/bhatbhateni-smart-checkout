@@ -77,6 +77,7 @@ docs/
    > - `POST /api/v1/auth/register` and `POST /api/v1/auth/login` use separate `express-rate-limit` instances (`skipSuccessfulRequests: true` on login only). Limits are tracked **per IP** in an **in-memory store**, so counters reset when the API process restarts.
    > - `POST /api/v1/auth/register` returns HTTP `409` on duplicate email, which reveals that an email address is already registered.
    > - Refresh token rotation serializes per token family: two simultaneous `POST /api/v1/auth/refresh` requests from the same client trigger reuse detection on the second request and log that session out. Future frontends must coordinate refreshes and send only one refresh request at a time.
+   > - `stock_movements` enforces append-only history via a `BEFORE UPDATE OR DELETE FOR EACH ROW` PostgreSQL trigger; this blocks `UPDATE` and `DELETE` statements, but does not block `TRUNCATE` (used for test cleanup) or a database owner who disables triggers.
 
    See [docs/api/rbac.md](docs/api/rbac.md) for the role/permission matrix (`customer`, `staff`, `admin`) and CLI admin bootstrap (`npm run admin:create`).
 

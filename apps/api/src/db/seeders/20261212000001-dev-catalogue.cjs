@@ -295,6 +295,16 @@ module.exports = {
             }
           );
         }
+
+        await queryInterface.sequelize.query(
+          `INSERT INTO "inventory" ("product_id", "quantity", "reorder_level")
+           VALUES (:productId, 0, 0)
+           ON CONFLICT ("product_id") DO NOTHING;`,
+          {
+            replacements: { productId },
+            transaction
+          }
+        );
       }
     });
   },
@@ -306,10 +316,34 @@ module.exports = {
       const seededSkus = SEED_PRODUCTS.map((item) => item.sku);
       const seededCategoriesLower = SEED_CATEGORIES.map((name) => name.toLowerCase());
 
-      await queryInterface.sequelize.query('DELETE FROM "products" WHERE "sku" IN (:seededSkus);', {
-        replacements: { seededSkus },
-        transaction
-      });
+      const [protectedProducts] = await queryInterface.sequelize.query(
+        `SELECT p."sku"
+         FROM "products" p
+         WHERE p."sku" IN (:seededSkus)
+           AND EXISTS (
+             SELECT 1 FROM "stock_movements" sm WHERE sm."product_id" = p."id"
+           )
+         ORDER BY p."sku" ASC;`,
+        { replacements: { seededSkus }, transaction }
+      );
+
+      if (protectedProducts.length > 0) {
+        console.warn(
+          `[dev-catalogue:undo] Keeping ${protectedProducts.length} seeded product(s) with stock_movements history: ${protectedProducts.map((row) => row.sku).join(', ')}`
+        );
+      }
+
+      await queryInterface.sequelize.query(
+        `DELETE FROM "products" p
+         WHERE p."sku" IN (:seededSkus)
+           AND NOT EXISTS (
+             SELECT 1 FROM "stock_movements" sm WHERE sm."product_id" = p."id"
+           );`,
+        {
+          replacements: { seededSkus },
+          transaction
+        }
+      );
 
       await queryInterface.sequelize.query(
         `DELETE FROM "categories" c

@@ -63,7 +63,7 @@ describe('Catalogue API, DB constraints, and dev seeder (integration)', () => {
 
   beforeEach(async () => {
     await sequelize.query(
-      'TRUNCATE TABLE "product_codes", "products", "categories", "refresh_tokens", "users" RESTART IDENTITY;'
+      'TRUNCATE TABLE "stock_movements", "inventory", "product_codes", "products", "categories", "refresh_tokens", "users" RESTART IDENTITY;'
     );
   });
 

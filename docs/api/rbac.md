@@ -15,19 +15,21 @@
 
 ### Implemented Endpoints & Tooling
 
-| Capability / Endpoint                                   | Status      | `customer` | `staff` | `admin` | Notes                                                                                |
-| ------------------------------------------------------- | ----------- | ---------- | ------- | ------- | ------------------------------------------------------------------------------------ |
-| `GET /api/v1/health`                                    | Implemented | Public     | Public  | Public  | Unauthenticated health check                                                         |
-| `POST /api/v1/auth/register`                            | Implemented | Public     | —       | —       | Creates `customer` only; rejects `role`/`is_active`                                  |
-| `POST /api/v1/auth/login`                               | Implemented | Yes        | Yes     | Yes     | Issues 15m JWT + `HttpOnly` refresh cookie                                           |
-| `POST /api/v1/auth/refresh`                             | Implemented | Yes        | Yes     | Yes     | Rotates refresh token family                                                         |
-| `POST /api/v1/auth/logout`                              | Implemented | Yes        | Yes     | Yes     | Revokes refresh token family and clears cookie                                       |
-| `GET /api/v1/auth/me`                                   | Implemented | Yes        | Yes     | Yes     | Returns own safe user profile (`authenticate` only)                                  |
-| `GET /api/v1/categories`, `GET /api/v1/categories/:id`  | Implemented | Public/Yes | Yes     | Yes     | Active categories for all; `include_inactive` / inactive detail requires `admin`     |
-| `GET /api/v1/products`, `GET /api/v1/products/:id`      | Implemented | Public/Yes | Yes     | Yes     | Active product + active category for non-admins; `include_inactive` requires `admin` |
-| `GET /api/v1/products/code/:code`                       | Implemented | Public/Yes | Yes     | Yes     | Active product (and active category) by barcode or QR code; `404` otherwise          |
-| `POST / PATCH /api/v1/categories`, `/api/v1/products`   | Implemented | No         | No      | Yes     | Admin-only catalogue creation, updates, and deactivation (no hard deletes)           |
-| `npm run admin:create` (CLI only, not an HTTP endpoint) | Implemented | —          | —       | CLI     | Bootstraps an `admin`; refuses overwriting any user                                  |
+| Capability / Endpoint                                                 | Status      | `customer` | `staff` | `admin` | Notes                                                                                 |
+| --------------------------------------------------------------------- | ----------- | ---------- | ------- | ------- | ------------------------------------------------------------------------------------- |
+| `GET /api/v1/health`                                                  | Implemented | Public     | Public  | Public  | Unauthenticated health check                                                          |
+| `POST /api/v1/auth/register`                                          | Implemented | Public     | —       | —       | Creates `customer` only; rejects `role`/`is_active`                                   |
+| `POST /api/v1/auth/login`                                             | Implemented | Yes        | Yes     | Yes     | Issues 15m JWT + `HttpOnly` refresh cookie                                            |
+| `POST /api/v1/auth/refresh`                                           | Implemented | Yes        | Yes     | Yes     | Rotates refresh token family                                                          |
+| `POST /api/v1/auth/logout`                                            | Implemented | Yes        | Yes     | Yes     | Revokes refresh token family and clears cookie                                        |
+| `GET /api/v1/auth/me`                                                 | Implemented | Yes        | Yes     | Yes     | Returns own safe user profile (`authenticate` only)                                   |
+| `GET /api/v1/categories`, `GET /api/v1/categories/:id`                | Implemented | Public/Yes | Yes     | Yes     | Active categories for all; `include_inactive` / inactive detail requires `admin`      |
+| `GET /api/v1/products`, `GET /api/v1/products/:id`                    | Implemented | Public/Yes | Yes     | Yes     | Active product + active category for non-admins; `include_inactive` requires `admin`  |
+| `GET /api/v1/products/code/:code`                                     | Implemented | Public/Yes | Yes     | Yes     | Active product (and active category) by barcode or QR code; `404` otherwise           |
+| `POST / PATCH /api/v1/categories`, `/api/v1/products`                 | Implemented | No         | No      | Yes     | Admin-only catalogue creation, updates, and deactivation (no hard deletes)            |
+| `GET /api/v1/inventory`, `/low-stock`, `/:id`, `/movements`           | Implemented | No         | Yes     | Yes     | Staff and admin view stock levels, movement history, and active low-stock items       |
+| `POST /api/v1/inventory/:productId/adjust`, `PATCH .../reorder-level` | Implemented | No         | No      | Yes     | Admin-only stock adjustments (`restock`/`correction`/`damage`) and reorder thresholds |
+| `npm run admin:create` (CLI only, not an HTTP endpoint)               | Implemented | —          | —       | CLI     | Bootstraps an `admin`; refuses overwriting any user                                   |
 
 ### Planned Feature Permissions (Not Yet Implemented)
 

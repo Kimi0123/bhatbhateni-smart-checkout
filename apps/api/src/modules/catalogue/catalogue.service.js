@@ -1,6 +1,7 @@
 import { Op, UniqueConstraintError } from 'sequelize';
 import { sequelize } from '../../db/index.js';
 import { AppError } from '../../utils/AppError.js';
+import { Inventory } from '../inventory/inventory.model.js';
 import { Category } from './category.model.js';
 import { Product } from './product.model.js';
 import { ProductCode } from './productCode.model.js';
@@ -247,6 +248,15 @@ export async function createProduct(data) {
           type: item.type
         })),
         { transaction, validate: true }
+      );
+
+      await Inventory.create(
+        {
+          product_id: product.id,
+          quantity: 0,
+          reorder_level: 0
+        },
+        { transaction }
       );
 
       return product.id;

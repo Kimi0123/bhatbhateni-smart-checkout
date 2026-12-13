@@ -10,6 +10,7 @@ import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createCategoriesRouter } from './modules/catalogue/categories.routes.js';
 import { createProductsRouter } from './modules/catalogue/products.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
+import { createInventoryRouter } from './modules/inventory/inventory.routes.js';
 import { AppError } from './utils/AppError.js';
 
 export function createApp() {
@@ -35,6 +36,7 @@ export function createApp() {
   app.use('/api/v1/auth', createAuthRouter());
   app.use('/api/v1/categories', createCategoriesRouter());
   app.use('/api/v1/products', createProductsRouter());
+  app.use('/api/v1/inventory', createInventoryRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

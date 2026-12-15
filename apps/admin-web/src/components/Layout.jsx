@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
+import { UnsavedChangesProvider } from '../context/UnsavedChangesContext.jsx';
+import { useUnsavedChanges } from '../context/useUnsavedChanges.js';
 import { Button } from './ui/Button.jsx';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/products', label: 'Products', end: false },
+  { to: '/categories', label: 'Categories', end: false },
   { to: '/stock', label: 'Stock', end: false }
 ];
 
@@ -19,7 +22,16 @@ function getSidebarLinkClass({ isActive }) {
 }
 
 export function Layout() {
+  return (
+    <UnsavedChangesProvider>
+      <LayoutShell />
+    </UnsavedChangesProvider>
+  );
+}
+
+function LayoutShell() {
   const { user, logout } = useAuth();
+  const { confirmNavigation } = useUnsavedChanges();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef(null);
@@ -103,7 +115,9 @@ export function Layout() {
                 size="sm"
                 disabled={isLoggingOut}
                 onClick={() => {
-                  void handleLogout();
+                  confirmNavigation(() => {
+                    void handleLogout();
+                  });
                 }}
               >
                 {isLoggingOut ? 'Signing out...' : 'Log out'}

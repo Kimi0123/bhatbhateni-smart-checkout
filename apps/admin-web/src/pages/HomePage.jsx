@@ -145,13 +145,23 @@ export function HomePage() {
         ) : null}
       </section>
 
-      <section aria-label="Back office sections" className="grid gap-4 sm:grid-cols-2">
+      <section aria-label="Back office sections" className="grid gap-4 sm:grid-cols-3">
         <Link
           to="/products"
           className="group rounded-md border border-border bg-panel p-5 transition hover:border-pine hover:bg-pine-tint/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
         >
           <span className="text-base font-bold text-pine group-hover:underline">Open Products</span>
           <p className="mt-1 text-sm text-ink-muted">View catalogue items, prices, and barcodes.</p>
+        </Link>
+
+        <Link
+          to="/categories"
+          className="group rounded-md border border-border bg-panel p-5 transition hover:border-pine hover:bg-pine-tint/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
+        >
+          <span className="text-base font-bold text-pine group-hover:underline">
+            Open Categories
+          </span>
+          <p className="mt-1 text-sm text-ink-muted">Organize product groups and visibility.</p>
         </Link>
 
         <Link

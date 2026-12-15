@@ -151,6 +151,15 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
           timestamp: '2026-12-13T00:00:00.000Z'
         });
       }
+      if (
+        url.startsWith(`${API_BASE_URL}/api/v1/categories`) ||
+        url.startsWith(`${API_BASE_URL}/api/v1/products`)
+      ) {
+        return jsonResponse({
+          status: 'ok',
+          data: { items: [], pagination: { page: 1, limit: 20, total: 0, total_pages: 0 } }
+        });
+      }
       throw new Error(`Unexpected fetch: ${url}`);
     });
     globalThis.fetch = fetchMock;
@@ -746,6 +755,15 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
           timestamp: '2026-12-13T10:15:30.000Z'
         });
       }
+      if (
+        url.startsWith(`${API_BASE_URL}/api/v1/categories`) ||
+        url.startsWith(`${API_BASE_URL}/api/v1/products`)
+      ) {
+        return jsonResponse({
+          status: 'ok',
+          data: { items: [], pagination: { page: 1, limit: 20, total: 0, total_pages: 0 } }
+        });
+      }
       throw new Error(`Unexpected fetch: ${url}`);
     });
 
@@ -775,9 +793,7 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
     await user.click(within(drawer).getByRole('link', { name: 'Products' }));
 
     expect(await screen.findByRole('heading', { name: 'Products' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: "Products can't be shown here yet" })
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'No products yet' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: /mobile navigation/i })).not.toBeInTheDocument();
     expect(menuButton).toHaveAttribute('aria-expanded', 'false');
     expect(menuButton).toHaveFocus();

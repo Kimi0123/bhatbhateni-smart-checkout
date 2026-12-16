@@ -153,7 +153,8 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
       }
       if (
         url.startsWith(`${API_BASE_URL}/api/v1/categories`) ||
-        url.startsWith(`${API_BASE_URL}/api/v1/products`)
+        url.startsWith(`${API_BASE_URL}/api/v1/products`) ||
+        url.startsWith(`${API_BASE_URL}/api/v1/inventory`)
       ) {
         return jsonResponse({
           status: 'ok',
@@ -757,7 +758,8 @@ describe('Admin Web S1-7A Auth, Session & Layout', () => {
       }
       if (
         url.startsWith(`${API_BASE_URL}/api/v1/categories`) ||
-        url.startsWith(`${API_BASE_URL}/api/v1/products`)
+        url.startsWith(`${API_BASE_URL}/api/v1/products`) ||
+        url.startsWith(`${API_BASE_URL}/api/v1/inventory`)
       ) {
         return jsonResponse({
           status: 'ok',

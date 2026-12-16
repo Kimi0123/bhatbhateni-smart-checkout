@@ -486,6 +486,7 @@ export function ProductsPage() {
             <>
               <Table
                 caption="Product catalogue"
+                stackedOnMobile
                 columns={columns}
                 rows={items}
                 getRowKey={(row) => row.id}

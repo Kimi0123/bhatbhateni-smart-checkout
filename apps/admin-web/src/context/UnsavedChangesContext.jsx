@@ -92,7 +92,7 @@ export function UnsavedChangesProvider({ children }) {
       <ConfirmDialog
         open={dialogOpen}
         title="Discard unsaved changes?"
-        description="You have unsaved changes in this product form. Leaving now will discard them."
+        description="You have unsaved changes. Leaving now will discard them."
         confirmLabel="Discard changes"
         cancelLabel="Stay"
         confirmVariant="danger"

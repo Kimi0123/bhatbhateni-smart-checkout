@@ -31,6 +31,14 @@
 | `POST /api/v1/inventory/:productId/adjust`, `PATCH .../reorder-level` | Implemented | No         | No      | Yes     | Admin-only stock adjustments (`restock`/`correction`/`damage`) and reorder thresholds |
 | `npm run admin:create` (CLI only, not an HTTP endpoint)               | Implemented | —          | —       | CLI     | Bootstraps an `admin`; refuses overwriting any user                                   |
 
+### Inventory Adjustment Response
+
+`POST /api/v1/inventory/:productId/adjust` returns `data.replayed` alongside the existing
+`data.movement` and `data.quantity_after` fields. The value is `false` when the request creates
+a new stock movement and `true` when the server returns the existing movement for a repeated
+`request_id`. Clients should use this server-provided flag to distinguish a replay from a new
+adjustment.
+
 ### Planned Feature Permissions (Not Yet Implemented)
 
 | Planned Feature / Capability                                       | Status  | `customer` | `staff` | `admin` | Notes                                                          |

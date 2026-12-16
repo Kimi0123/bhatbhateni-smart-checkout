@@ -182,7 +182,8 @@ export async function adjustStock(productId, { change, reason, note, request_id 
 
       return {
         movement: existing.toJSON(),
-        quantity_after: existing.quantity_after
+        quantity_after: existing.quantity_after,
+        replayed: true
       };
     }
 
@@ -231,7 +232,8 @@ export async function adjustStock(productId, { change, reason, note, request_id 
 
     return {
       movement: movement.toJSON(),
-      quantity_after: movement.quantity_after
+      quantity_after: movement.quantity_after,
+      replayed: false
     };
   });
 }

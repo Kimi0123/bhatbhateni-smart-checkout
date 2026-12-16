@@ -133,4 +133,26 @@ describe('Reusable UI design-system components', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Nothing here' })).toBeInTheDocument();
     expect(screen.getByText('No entries exist yet.')).toBeInTheDocument();
   });
+
+  it('preserves accessible table, row, columnheader, and cell roles when stackedOnMobile is enabled', () => {
+    render(
+      <Table
+        stackedOnMobile
+        caption="Mobile product list"
+        columns={[
+          { key: 'name', header: 'Product' },
+          { key: 'status', header: 'Status' }
+        ]}
+        rows={[{ id: '1', name: 'Organic Tea', status: 'Active' }]}
+      />
+    );
+
+    const table = screen.getByRole('table', { name: 'Mobile product list' });
+    expect(table).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(2);
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+    expect(screen.getAllByRole('cell')).toHaveLength(2);
+    expect(screen.getByRole('cell', { name: 'Organic Tea' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Active' })).toBeInTheDocument();
+  });
 });

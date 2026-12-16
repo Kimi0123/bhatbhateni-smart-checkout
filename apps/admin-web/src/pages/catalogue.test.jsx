@@ -161,7 +161,10 @@ describe('S1-7B Product & Category Management', () => {
 
     renderAuthenticatedApp(ADMIN_USER, ['/products']);
 
-    expect(await screen.findByText('Basmati Rice 5kg')).toBeInTheDocument();
+    const productsTable = await screen.findByRole('table', { name: 'Product catalogue' });
+    expect(within(productsTable).getAllByRole('row')).toHaveLength(3);
+    expect(within(productsTable).getAllByRole('cell').length).toBeGreaterThanOrEqual(10);
+    expect(screen.getByText('Basmati Rice 5kg')).toBeInTheDocument();
     expect(screen.getByText('GRAIN-RICE-5KG')).toBeInTheDocument();
     expect(screen.getByText('1250.50')).toBeInTheDocument();
     expect(screen.getByText('Active')).toBeInTheDocument();

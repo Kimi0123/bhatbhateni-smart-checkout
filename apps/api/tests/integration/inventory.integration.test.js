@@ -366,6 +366,7 @@ describe('Inventory, stock movements, idempotency, and concurrency (integration)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ change: 10, reason: 'restock', note: '  \t  ', request_id: 'idem-req-1' });
     expect(first.status).toBe(200);
+    expect(first.body.data.replayed).toBe(false);
     expect(first.body.data.quantity_after).toBe(10);
     expect(first.body.data.movement.note).toBeNull();
 
@@ -388,6 +389,7 @@ describe('Inventory, stock movements, idempotency, and concurrency (integration)
         .send(payload);
 
       expect(replay.status).toBe(200);
+      expect(replay.body.data.replayed).toBe(true);
       expect(replay.body.data.quantity_after).toBe(10);
       expect(replay.body.data.movement.id).toBe(first.body.data.movement.id);
     }
@@ -398,6 +400,7 @@ describe('Inventory, stock movements, idempotency, and concurrency (integration)
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ change: 5, reason: 'restock', note: 'Extra box', request_id: 'idem-req-2' });
     expect(replaySecond.status).toBe(200);
+    expect(replaySecond.body.data.replayed).toBe(true);
     expect(replaySecond.body.data.movement.id).toBe(secondAdj.body.data.movement.id);
 
     // Different details with existing request_id -> 409 IDEMPOTENCY_CONFLICT.
@@ -597,6 +600,8 @@ describe('Inventory, stock movements, idempotency, and concurrency (integration)
     for (const res of repeatResults) {
       expect(res.status).toBe(200);
     }
+    expect(repeatResults.filter((res) => res.body.data.replayed === false)).toHaveLength(1);
+    expect(repeatResults.filter((res) => res.body.data.replayed === true)).toHaveLength(9);
     expect(movementIds.size).toBe(1);
     expect([...quantitiesAfter]).toEqual([57]);
 

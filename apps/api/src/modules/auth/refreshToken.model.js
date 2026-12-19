@@ -2,6 +2,8 @@ import { DataTypes, Model } from 'sequelize';
 import { sequelize } from '../../db/index.js';
 import { User } from '../users/user.model.js';
 
+export const CLIENT_TYPES = Object.freeze(['web', 'mobile']);
+
 export class RefreshToken extends Model {}
 
 RefreshToken.init(
@@ -24,6 +26,17 @@ RefreshToken.init(
       type: DataTypes.STRING(64),
       allowNull: false,
       unique: true
+    },
+    client_type: {
+      type: DataTypes.STRING(16),
+      allowNull: false,
+      defaultValue: 'web',
+      validate: {
+        isIn: {
+          args: [CLIENT_TYPES],
+          msg: `client_type must be one of: ${CLIENT_TYPES.join(', ')}`
+        }
+      }
     },
     expires_at: {
       type: DataTypes.DATE,

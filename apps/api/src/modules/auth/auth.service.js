@@ -77,7 +77,7 @@ export async function registerCustomer({ name, email, password }) {
   }
 }
 
-export async function loginUser({ email, password }) {
+export async function loginUser({ email, password, client_type = 'web' }) {
   const user = await User.findOne({
     where: { email },
     attributes: { include: ['password_hash'] }
@@ -98,6 +98,7 @@ export async function loginUser({ email, password }) {
     user_id: user.id,
     family_id: crypto.randomUUID(),
     token_hash: tokenHash,
+    client_type,
     expires_at: expiresAt
   });
 
@@ -109,11 +110,13 @@ export async function loginUser({ email, password }) {
     expiresIn: JWT_EXPIRES_IN_SECONDS,
     user: user.toJSON(),
     refreshToken,
-    refreshMaxAgeMs: REFRESH_TOKEN_TTL_MS
+    refreshExpiresAt: expiresAt,
+    refreshMaxAgeMs: REFRESH_TOKEN_TTL_MS,
+    clientType: client_type
   };
 }
 
-export async function refreshSession(rawToken) {
+export async function refreshSession(rawToken, expectedClientType = 'web') {
   if (typeof rawToken !== 'string' || rawToken.trim().length === 0) {
     throw new AppError(401, 'UNAUTHORIZED', 'Invalid or expired refresh token');
   }
@@ -141,6 +144,11 @@ export async function refreshSession(rawToken) {
     });
 
     if (!lockedToken) {
+      return { ok: false };
+    }
+
+    // Cross-mode attempts must not count as reuse or revoke the rightful client's family.
+    if (lockedToken.client_type !== expectedClientType) {
       return { ok: false };
     }
 
@@ -179,6 +187,7 @@ export async function refreshSession(rawToken) {
         user_id: user.id,
         family_id: lockedToken.family_id,
         token_hash: nextTokenHash,
+        client_type: lockedToken.client_type,
         expires_at: lockedToken.expires_at
       },
       { transaction }
@@ -191,6 +200,7 @@ export async function refreshSession(rawToken) {
       ok: true,
       accessToken,
       refreshToken: nextRefreshToken,
+      refreshExpiresAt: lockedToken.expires_at,
       refreshMaxAgeMs: remainingMs
     };
   });
@@ -206,11 +216,12 @@ export async function refreshSession(rawToken) {
       expiresIn: JWT_EXPIRES_IN_SECONDS
     },
     refreshToken: outcome.refreshToken,
+    refreshExpiresAt: outcome.refreshExpiresAt,
     refreshMaxAgeMs: outcome.refreshMaxAgeMs
   };
 }
 
-export async function logoutSession(rawToken) {
+export async function logoutSession(rawToken, expectedClientType = 'web') {
   if (typeof rawToken !== 'string' || rawToken.trim().length === 0) {
     return;
   }
@@ -223,7 +234,7 @@ export async function logoutSession(rawToken) {
       transaction
     });
 
-    if (!initialRow) {
+    if (!initialRow || initialRow.client_type !== expectedClientType) {
       return;
     }
 

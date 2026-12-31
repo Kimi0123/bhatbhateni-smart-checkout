@@ -19,6 +19,7 @@
     "test": "npm test --workspaces --if-present",
     "test:integration": "npm run test:integration --workspace=apps/api",
     "build": "npm run build --workspaces --if-present",
+    "env:check": "node scripts/env-check.js",
     "db:migrate": "npm run db:migrate --workspace=apps/api",
     "db:migrate:undo": "npm run db:migrate:undo --workspace=apps/api",
     "db:migrate:undo:all": "npm run db:migrate:undo:all --workspace=apps/api",

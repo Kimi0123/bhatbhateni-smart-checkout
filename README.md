@@ -69,8 +69,13 @@ docs/
    | `POSTGRES_USER`              | `DB_USER`                             |
    | `POSTGRES_PASSWORD`          | `DB_PASSWORD`                         |
 
-   Set `DB_HOST=127.0.0.1` in `apps/api/.env` (the Compose database binds to `127.0.0.1` only).
+   Both `.env.example` files default to host port `15432` (matching `docker-compose.yml`, overridable via `POSTGRES_PORT`) to avoid the Windows reserved dynamic TCP range around `5432`. Set `DB_HOST=127.0.0.1` in `apps/api/.env` (the Compose database binds to `127.0.0.1` only).
    Set `JWT_SECRET` in `apps/api/.env` to a unique secret of at least 32 characters (outside `NODE_ENV=test`, the API refuses to start if `JWT_SECRET` matches the `.env.example` placeholder).
+   To verify alignment, check Windows reserved port ranges, confirm Docker's published port, and test TCP reachability (without printing secrets), run:
+
+   ```powershell
+   npm run env:check
+   ```
 
    > **Auth Limitations**:
    >
@@ -89,11 +94,19 @@ docs/
    npm install
    ```
 
-4. **Start PostgreSQL 17**:
+4. **Start PostgreSQL 17** (after confirming settings with `npm run env:check`):
 
    ```powershell
    docker compose up -d
    ```
+
+   If you ever need to change the host port later, edit **both** root `.env` (`POSTGRES_PORT`) and `apps/api/.env` (`DB_PORT`) and then run:
+
+   ```powershell
+   docker compose up -d postgres
+   ```
+
+   so Docker Compose recreates the container with the new port mapping while preserving your `postgres_data` volume.
 
 5. **Run database migrations**:
 
@@ -128,6 +141,7 @@ docs/
 | `npm test`                    | Run workspace unit test suites (no database required)                     |
 | `npm run test:integration`    | Run API integration tests against the `*_test` database (runs migrations) |
 | `npm run build`               | Build production bundles (`apps/admin-web`)                               |
+| `npm run env:check`           | Read-only check of `.env` alignment, Windows reserved ports, and DB TCP   |
 | `npm run db:migrate`          | Run pending Sequelize migrations in `apps/api`                            |
 | `npm run db:migrate:undo`     | Roll back the most recent Sequelize migration in `apps/api`               |
 | `npm run db:migrate:undo:all` | Roll back all Sequelize migrations in `apps/api`                          |
@@ -135,3 +149,32 @@ docs/
 | `npm run db:seed:undo`        | Remove only seeded dev categories/products (preserves admin-created data) |
 | `npm run db:test:create`      | Create the `*_test` PostgreSQL database if missing                        |
 | `npm run admin:create`        | Interactively create an `admin` user via CLI (hidden password prompt)     |
+
+## Troubleshooting Local Database Connection
+
+### `ECONNREFUSED` when running the API, migrations, or integration tests
+
+1. Run `npm run env:check` from the repository root to verify that:
+   - `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` in root `.env` match `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in `apps/api/.env`.
+   - `bhatbhateni-postgres` is actually publishing `127.0.0.1:<port> -> 5432/tcp`.
+   - A TCP connection to `DB_HOST:DB_PORT` succeeds.
+2. If you updated the port in `.env` files, remember to also run `docker compose up -d postgres` so the container is recreated with the new port mapping.
+
+### `"An attempt was made to access a socket in a way forbidden by its access permissions"` (Windows)
+
+On Windows, Hyper-V / WinNAT reserves dynamic TCP port blocks that can shift across restarts (commonly covering `5366–5465`, blocking `5432` and `5433`).
+
+1. Inspect the currently excluded TCP ranges in PowerShell or Command Prompt:
+
+   ```powershell
+   netsh interface ipv4 show excludedportrange protocol=tcp
+   ```
+
+2. Pick an unused port **above `10000`** that lies outside every listed `Start Port`–`End Port` range (the project defaults to `15432`).
+3. Update **both** root `.env` (`POSTGRES_PORT`) and `apps/api/.env` (`DB_PORT`) to that port.
+4. Run `docker compose up -d postgres`, then re-run `npm run env:check`.
+
+> **Safety Warning — Commands Never to Run:**
+>
+> - **Never run `docker compose config`**: it prints `.env` secrets and database passwords in plain text.
+> - **Never run `docker compose down -v`, `docker volume rm`, `docker system prune`, or `docker volume prune`**: these can permanently delete your local PostgreSQL volume (`postgres_data`) and all development data.

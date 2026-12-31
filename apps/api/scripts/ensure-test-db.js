@@ -21,7 +21,7 @@ if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(targetDbName)) {
 }
 
 const host = process.env.DB_HOST || '127.0.0.1';
-const port = Number(process.env.DB_PORT || 5432);
+const port = Number(process.env.DB_PORT || 15432);
 const user = process.env.DB_USER;
 const password = process.env.DB_PASSWORD;
 

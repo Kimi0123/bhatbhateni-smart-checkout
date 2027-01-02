@@ -16,6 +16,8 @@ const require = createRequire(import.meta.url);
 const { assertTestDatabase } = require('../../src/db/assertTestDatabase.cjs');
 const cliConfig = require('../../src/db/config.cjs');
 const sessionsMigration = require('../../src/db/migrations/20261231000001-create-shopping-sessions.cjs');
+const cartItemsMigration = require('../../src/db/migrations/20270102000001-create-cart-items.cjs');
+const scanEventsMigration = require('../../src/db/migrations/20270102000002-create-scan-events.cjs');
 
 assertTestDatabase(cliConfig.test?.database);
 assertTestDatabase(sequelize.config.database);
@@ -516,11 +518,15 @@ describe('Shopping sessions (integration)', () => {
     // Migration down succeeds even when rows exist, then restore via up() for subsequent tests.
     const queryInterface = sequelize.getQueryInterface();
     const Sequelize = sequelize.constructor;
+    await scanEventsMigration.down(queryInterface);
+    await cartItemsMigration.down(queryInterface);
     await sessionsMigration.down(queryInterface);
     const tables = await queryInterface.showAllTables();
     expect(tables).not.toContain('shopping_sessions');
 
     await sessionsMigration.up(queryInterface, Sequelize);
+    await cartItemsMigration.up(queryInterface, Sequelize);
+    await scanEventsMigration.up(queryInterface, Sequelize);
     const restoredTables = await queryInterface.showAllTables();
     expect(restoredTables).toContain('shopping_sessions');
   });

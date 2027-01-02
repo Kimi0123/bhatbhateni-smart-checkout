@@ -14,18 +14,24 @@ function isOpenSessionUniqueViolation(error) {
   );
 }
 
-async function acquireUserSessionLock(userId, transaction) {
+export async function acquireUserSessionLock(userId, transaction) {
   await sequelize.query('SELECT pg_advisory_xact_lock(hashtextextended(:lockKey, 0));', {
     replacements: { lockKey: `shopping_session:${userId}` },
     transaction
   });
 }
 
-async function getDatabaseClock(transaction) {
+export async function getDatabaseClock(transaction, { duplicateWindowSeconds = 0 } = {}) {
   const [row] = await sequelize.query(
-    'SELECT CURRENT_TIMESTAMP AS now, (CURRENT_TIMESTAMP + make_interval(secs => :timeoutSeconds)) AS next_expires_at;',
+    `SELECT
+       CURRENT_TIMESTAMP AS now,
+       (CURRENT_TIMESTAMP + make_interval(secs => :timeoutSeconds)) AS next_expires_at,
+       (CURRENT_TIMESTAMP - make_interval(secs => :duplicateWindowSeconds)) AS duplicate_cutoff;`,
     {
-      replacements: { timeoutSeconds: SESSION_IDLE_TIMEOUT_SECONDS },
+      replacements: {
+        timeoutSeconds: SESSION_IDLE_TIMEOUT_SECONDS,
+        duplicateWindowSeconds
+      },
       type: QueryTypes.SELECT,
       transaction
     }
@@ -33,7 +39,8 @@ async function getDatabaseClock(transaction) {
 
   return {
     now: new Date(row.now),
-    nextExpiresAt: new Date(row.next_expires_at)
+    nextExpiresAt: new Date(row.next_expires_at),
+    duplicateCutoff: new Date(row.duplicate_cutoff)
   };
 }
 

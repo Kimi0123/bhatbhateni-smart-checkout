@@ -5,12 +5,19 @@ import { validateBody, validateParams } from '../../middleware/validate.js';
 import {
   cancelSessionHandler,
   getCurrentSessionHandler,
+  scanSessionItemHandler,
   startOrResumeSessionHandler
 } from './sessions.controller.js';
-import { emptySessionBodySchema, sessionIdParamSchema } from './sessions.schemas.js';
+import { createScanRateLimiter } from './sessions.rateLimiters.js';
+import {
+  emptySessionBodySchema,
+  scanBodySchema,
+  sessionIdParamSchema
+} from './sessions.schemas.js';
 
-export function createSessionsRouter() {
+export function createSessionsRouter(options = {}) {
   const router = Router();
+  const scanRateLimiter = createScanRateLimiter(options.scanRateLimit);
 
   router.use(authenticate, authorize('customer'));
 
@@ -21,6 +28,13 @@ export function createSessionsRouter() {
     validateParams(sessionIdParamSchema),
     validateBody(emptySessionBodySchema),
     cancelSessionHandler
+  );
+  router.post(
+    '/:id/scan',
+    scanRateLimiter,
+    validateParams(sessionIdParamSchema),
+    validateBody(scanBodySchema),
+    scanSessionItemHandler
   );
 
   return router;

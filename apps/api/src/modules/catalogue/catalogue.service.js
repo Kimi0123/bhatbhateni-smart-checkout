@@ -183,7 +183,27 @@ export async function getProductById(id, currentUser) {
   return product.toJSON();
 }
 
-export async function getActiveProductByCode(code) {
+export async function findProductByCode(code, { transaction, includeCodes = false } = {}) {
+  const productInclude = [
+    {
+      model: Category,
+      as: 'category',
+      required: true
+    }
+  ];
+
+  if (includeCodes) {
+    productInclude.push({
+      model: ProductCode,
+      as: 'codes',
+      separate: true,
+      order: [
+        ['code', 'ASC'],
+        ['id', 'ASC']
+      ]
+    });
+  }
+
   const matchedCode = await ProductCode.findOne({
     where: { code },
     include: [
@@ -191,33 +211,27 @@ export async function getActiveProductByCode(code) {
         model: Product,
         as: 'product',
         required: true,
-        where: { is_active: true },
-        include: [
-          {
-            model: Category,
-            as: 'category',
-            required: true,
-            where: { is_active: true }
-          },
-          {
-            model: ProductCode,
-            as: 'codes',
-            separate: true,
-            order: [
-              ['code', 'ASC'],
-              ['id', 'ASC']
-            ]
-          }
-        ]
+        include: productInclude
       }
-    ]
+    ],
+    ...(transaction ? { transaction } : {})
   });
 
   if (!matchedCode || !matchedCode.product) {
-    throw new AppError(404, 'NOT_FOUND', 'Product not found');
+    return null;
   }
 
   return matchedCode.product.toJSON();
+}
+
+export async function getActiveProductByCode(code) {
+  const product = await findProductByCode(code, { includeCodes: true });
+
+  if (!product || !product.is_active || !product.category?.is_active) {
+    throw new AppError(404, 'NOT_FOUND', 'Product not found');
+  }
+
+  return product;
 }
 
 export async function createProduct(data) {

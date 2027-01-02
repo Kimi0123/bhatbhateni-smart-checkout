@@ -1,4 +1,6 @@
 const INTEGRATION_TABLES = [
+  'scan_events',
+  'cart_items',
   'shopping_sessions',
   'stock_movements',
   'inventory',

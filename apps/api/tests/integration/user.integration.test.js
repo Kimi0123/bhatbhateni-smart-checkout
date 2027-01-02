@@ -3,6 +3,7 @@ import { DatabaseError, UniqueConstraintError, ValidationError } from 'sequelize
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sequelize } from '../../src/db/index.js';
 import { EMAIL_MAX_LENGTH, NAME_MAX_LENGTH, User } from '../../src/modules/users/user.model.js';
+import { truncateAllTables } from './helpers/truncateAll.js';
 
 const require = createRequire(import.meta.url);
 const { assertTestDatabase } = require('../../src/db/assertTestDatabase.cjs');
@@ -45,9 +46,7 @@ describe('User model & PostgreSQL schema constraints (integration)', () => {
   });
 
   beforeEach(async () => {
-    await sequelize.query(
-      'TRUNCATE TABLE "stock_movements", "inventory", "product_codes", "products", "categories", "refresh_tokens", "users" RESTART IDENTITY;'
-    );
+    await truncateAllTables(sequelize);
   });
 
   afterAll(async () => {

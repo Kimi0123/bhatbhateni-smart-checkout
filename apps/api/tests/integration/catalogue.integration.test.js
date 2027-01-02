@@ -10,6 +10,7 @@ import { Category } from '../../src/modules/catalogue/category.model.js';
 import { Product } from '../../src/modules/catalogue/product.model.js';
 import { ProductCode } from '../../src/modules/catalogue/productCode.model.js';
 import { User } from '../../src/modules/users/user.model.js';
+import { truncateAllTables } from './helpers/truncateAll.js';
 
 const require = createRequire(import.meta.url);
 const { assertTestDatabase } = require('../../src/db/assertTestDatabase.cjs');
@@ -62,9 +63,7 @@ describe('Catalogue API, DB constraints, and dev seeder (integration)', () => {
   });
 
   beforeEach(async () => {
-    await sequelize.query(
-      'TRUNCATE TABLE "stock_movements", "inventory", "product_codes", "products", "categories", "refresh_tokens", "users" RESTART IDENTITY;'
-    );
+    await truncateAllTables(sequelize);
   });
 
   afterEach(() => {

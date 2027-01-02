@@ -8,6 +8,7 @@ import { env } from '../../src/config/env.js';
 import { sequelize } from '../../src/db/index.js';
 import { AUTH_RATE_LIMITS } from '../../src/modules/auth/auth.rateLimiters.js';
 import { User } from '../../src/modules/users/user.model.js';
+import { truncateAllTables } from './helpers/truncateAll.js';
 
 const require = createRequire(import.meta.url);
 const { assertTestDatabase } = require('../../src/db/assertTestDatabase.cjs');
@@ -39,9 +40,7 @@ describe('Auth endpoints (integration)', () => {
   });
 
   beforeEach(async () => {
-    await sequelize.query(
-      'TRUNCATE TABLE "stock_movements", "inventory", "product_codes", "products", "categories", "refresh_tokens", "users" RESTART IDENTITY;'
-    );
+    await truncateAllTables(sequelize);
   });
 
   afterEach(() => {

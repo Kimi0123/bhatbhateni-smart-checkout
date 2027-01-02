@@ -29,6 +29,7 @@
 | `POST / PATCH /api/v1/categories`, `/api/v1/products`                 | Implemented | No         | No      | Yes     | Admin-only catalogue creation, updates, and deactivation (no hard deletes)            |
 | `GET /api/v1/inventory`, `/low-stock`, `/:id`, `/movements`           | Implemented | No         | Yes     | Yes     | Staff and admin view stock levels, movement history, and active low-stock items       |
 | `POST /api/v1/inventory/:productId/adjust`, `PATCH .../reorder-level` | Implemented | No         | No      | Yes     | Admin-only stock adjustments (`restock`/`correction`/`damage`) and reorder thresholds |
+| `POST /api/v1/sessions`, `GET .../current`, `POST .../:id/cancel`     | Implemented | Yes        | No      | No      | Customer-only shopping session start/resume, current lookup, and cancellation         |
 | `npm run admin:create` (CLI only, not an HTTP endpoint)               | Implemented | —          | —       | CLI     | Bootstraps an `admin`; refuses overwriting any user                                   |
 
 ### Inventory Adjustment Response

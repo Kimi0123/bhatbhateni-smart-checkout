@@ -11,6 +11,7 @@ import { createCategoriesRouter } from './modules/catalogue/categories.routes.js
 import { createProductsRouter } from './modules/catalogue/products.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { createInventoryRouter } from './modules/inventory/inventory.routes.js';
+import { createSessionsRouter } from './modules/sessions/sessions.routes.js';
 import { AppError } from './utils/AppError.js';
 
 export function createApp() {
@@ -37,6 +38,7 @@ export function createApp() {
   app.use('/api/v1/categories', createCategoriesRouter());
   app.use('/api/v1/products', createProductsRouter());
   app.use('/api/v1/inventory', createInventoryRouter());
+  app.use('/api/v1/sessions', createSessionsRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

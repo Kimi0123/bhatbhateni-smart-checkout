@@ -12,6 +12,7 @@ import { Inventory } from '../../src/modules/inventory/inventory.model.js';
 import { PG_INT32_MAX } from '../../src/modules/inventory/inventory.service.js';
 import { StockMovement } from '../../src/modules/inventory/stockMovement.model.js';
 import { User } from '../../src/modules/users/user.model.js';
+import { truncateAllTables } from './helpers/truncateAll.js';
 
 const require = createRequire(import.meta.url);
 const { assertTestDatabase } = require('../../src/db/assertTestDatabase.cjs');
@@ -71,9 +72,7 @@ describe('Inventory, stock movements, idempotency, and concurrency (integration)
   });
 
   beforeEach(async () => {
-    await sequelize.query(
-      'TRUNCATE TABLE "stock_movements", "inventory", "product_codes", "products", "categories", "refresh_tokens", "users" RESTART IDENTITY;'
-    );
+    await truncateAllTables(sequelize);
   });
 
   afterEach(() => {
